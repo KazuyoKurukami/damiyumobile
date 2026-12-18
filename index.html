@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#050713">
+  <meta name="description" content="《大蜜鱼》手机版——大肥鱼对抗其他模型的像素 2D 纵版固定卷轴射击游戏。主画面下方配有独立虚拟按键（左右移动、开火、斩击、散弹、风暴、护盾、吃饭、暂停、静音），不遮挡游戏画面，支持手机浏览器直接游玩；包含编队俯冲、捕捉光束、被俘救援、最多三机合体、360° 圆形弧光斩击、第 30 关最终 Boss、硬核模式、成长型奖励关和动态背景特效。">
+  <title>大蜜鱼 · 大肥鱼的太空复仇战</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <main id="stage">
+    <div id="cabinet">
+      <canvas id="game" width="360" height="640" tabindex="0" aria-label="《大蜜鱼》游戏画面，使用方向键或 A D 移动，J 射击和确认，K 360 度圆形斩击，L 散弹，U 蜜糖风暴，I 护盾，O 吃饭，P 暂停，标题页 H 硬核模式"></canvas>
+    </div>
+    <!-- 手机版虚拟按键：独立于游戏画布下方，绝不遮挡主画面 -->
+    <section id="touch-controls" aria-label="虚拟按键">
+      <div class="touch-top">
+        <button type="button" class="touch-mini" id="btn-mute" data-dmy-action="mute" tabindex="-1" aria-label="静音开关">🔊 静音</button>
+        <button type="button" class="touch-mini" id="btn-pause" data-dmy-action="pause" tabindex="-1" aria-label="暂停或继续">⏸ 暂停</button>
+      </div>
+      <div class="touch-main">
+        <div class="touch-dpad" aria-label="左右移动">
+          <button type="button" class="touch-btn touch-move" data-dmy-action="left" tabindex="-1" aria-label="向左移动">◀</button>
+          <button type="button" class="touch-btn touch-move" data-dmy-action="right" tabindex="-1" aria-label="向右移动">▶</button>
+        </div>
+        <div class="touch-actions" aria-label="功能键">
+          <button type="button" class="touch-btn touch-eat" data-dmy-action="eat" tabindex="-1" aria-label="吃饭"><span>吃饭</span></button>
+          <button type="button" class="touch-btn touch-shield" data-dmy-action="shield" tabindex="-1" aria-label="能量护盾"><span>护盾</span></button>
+          <button type="button" class="touch-btn touch-skill" data-dmy-action="skill" tabindex="-1" aria-label="蜜糖风暴"><span>风暴</span></button>
+          <button type="button" class="touch-btn touch-spread" data-dmy-action="spread" tabindex="-1" aria-label="散弹"><span>散弹</span></button>
+          <button type="button" class="touch-btn touch-slash" data-dmy-action="slash" tabindex="-1" aria-label="斩击"><span>斩击</span></button>
+          <button type="button" class="touch-btn touch-fire" data-dmy-action="fire" tabindex="-1" aria-label="开火，按住连射"><span>开火</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="boot" role="status" aria-live="polite">
+    <div class="boot-card">
+      <div class="boot-kicker">GALAGA-LIKE · COMPLETE EDITION</div>
+      <div class="boot-logo">大蜜鱼</div>
+      <div class="boot-sub" id="boot-sub">正在为糖分战机装载素材…</div>
+      <div class="boot-bar"><i id="boot-fill"></i></div>
+      <div class="boot-text" id="boot-text">0 / 0</div>
+      <ul class="boot-error" id="boot-error" hidden></ul>
+    </div>
+  </div>
+
+  <aside id="debug-panel" aria-label="调参面板" hidden></aside>
+  <button id="debug-fab" type="button" hidden>调参面板</button>
+
+  <noscript>
+    <div class="noscript">本游戏需要启用 JavaScript 才能运行。</div>
+  </noscript>
+
+  <!-- 纯经典脚本，不使用 ES Module / fetch，因此可直接双击 index.html 通过 file:// 运行 -->
+  <script src="js/config.js"></script>
+  <script src="js/manifest.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/pool.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ambient.js"></script>
+  <script src="js/debug.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
