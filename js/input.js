@@ -56,6 +56,7 @@
       this._virtualPointers = new Map();
       this._bind();
       this._bindVirtualControls();
+      this._bindStick();
     }
 
     _bind() {
@@ -170,6 +171,88 @@
       document.addEventListener('pointercancel', function (e) { releasePointer(e.pointerId); });
     }
 
+    /* 横向类比摇杆：按住不放、左右滑动即可持续改变移动方向（无需抬手切换左右） */
+    _bindStick() {
+      const self = this;
+      if (typeof document === 'undefined') return;
+      const stick = document.getElementById('touch-stick');
+      if (!stick) return;
+      const knob = document.getElementById('touch-stick-knob');
+      this._stick = stick;
+      this._stickKnob = knob;
+      this._stickPointer = null;
+      this._stickStartX = 0;
+      this._stickMax = 24;
+      this._stickDead = 10;
+      this._stickDir = 0;
+
+      function setDir(dir) {
+        if (dir === self._stickDir) return;
+        self._stickDir = dir;
+        self.virtualHeld.delete('left');
+        self.virtualHeld.delete('right');
+        if (dir < 0) self.virtualHeld.add('left');
+        else if (dir > 0) self.virtualHeld.add('right');
+        self._resolveMoveDir();
+        stick.classList.toggle('dir-left', dir < 0);
+        stick.classList.toggle('dir-right', dir > 0);
+        stick.setAttribute('aria-valuenow', String(dir));
+      }
+
+      function setKnob(dx) {
+        stick.style.setProperty('--stick-x', dx.toFixed(1) + 'px');
+      }
+
+      function updateFromX(clientX) {
+        const dx = clientX - self._stickStartX;
+        const clamped = Math.max(-self._stickMax, Math.min(self._stickMax, dx));
+        setKnob(clamped);
+        setDir(clamped <= -self._stickDead ? -1 : (clamped >= self._stickDead ? 1 : 0));
+      }
+
+      function release(pointerId) {
+        if (self._stickPointer === null || pointerId !== self._stickPointer) return;
+        self._stickPointer = null;
+        setDir(0);
+        setKnob(0);
+        stick.classList.remove('is-active');
+      }
+
+      stick.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse' && e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        if (self._stickPointer !== null) return;
+        const rect = stick.getBoundingClientRect();
+        const knobW = knob ? knob.getBoundingClientRect().width : 44;
+        self._stickPointer = e.pointerId;
+        self._stickStartX = e.clientX;
+        self._stickMax = Math.max(6, rect.width / 2 - knobW / 2 - 8);
+        self._stickDead = Math.max(8, Math.min(18, rect.width * 0.085));
+        stick.classList.add('is-active');
+        try { stick.setPointerCapture(e.pointerId); } catch (err) { /* 旧浏览器忽略 */ }
+        setKnob(0);
+        setDir(0);
+        if (self.onGesture) self.onGesture();
+      }, { passive: false });
+
+      stick.addEventListener('pointermove', function (e) {
+        if (e.pointerId !== self._stickPointer) return;
+        e.preventDefault();
+        updateFromX(e.clientX);
+      }, { passive: false });
+
+      stick.addEventListener('pointerup', function (e) { release(e.pointerId); });
+      stick.addEventListener('pointercancel', function (e) { release(e.pointerId); });
+      stick.addEventListener('lostpointercapture', function (e) { release(e.pointerId); });
+      stick.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      /* 兜底：触点移出摇杆或在别处抬起时也能持续跟踪 / 释放 */
+      document.addEventListener('pointermove', function (e) {
+        if (e.pointerId === self._stickPointer) updateFromX(e.clientX);
+      });
+      document.addEventListener('pointerup', function (e) { release(e.pointerId); });
+      document.addEventListener('pointercancel', function (e) { release(e.pointerId); });
+    }
+
     isDown(action) {
       return this._anyDown(action);
     }
@@ -225,6 +308,14 @@
       if (typeof document !== 'undefined') {
         const pressedBtns = document.querySelectorAll('[data-dmy-action].is-pressed');
         for (let i = 0; i < pressedBtns.length; i++) pressedBtns[i].classList.remove('is-pressed');
+      }
+      /* 摇杆复位，避免切后台 / 失焦后圆点停在一边或方向卡住 */
+      if (this._stick) {
+        this._stickPointer = null;
+        this._stickDir = 0;
+        this._stick.style.setProperty('--stick-x', '0px');
+        this._stick.setAttribute('aria-valuenow', '0');
+        this._stick.classList.remove('is-active', 'dir-left', 'dir-right');
       }
       this.lastMoveDir = 0;
     }
