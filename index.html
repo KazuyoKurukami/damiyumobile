@@ -21,9 +21,10 @@
         <button type="button" class="touch-mini" id="btn-pause" data-dmy-action="pause" tabindex="-1" aria-label="暂停或继续">⏸ 暂停</button>
       </div>
       <div class="touch-main">
-        <div class="touch-dpad" aria-label="左右移动">
-          <button type="button" class="touch-btn touch-move" data-dmy-action="left" tabindex="-1" aria-label="向左移动">◀</button>
-          <button type="button" class="touch-btn touch-move" data-dmy-action="right" tabindex="-1" aria-label="向右移动">▶</button>
+        <div class="touch-stick" id="touch-stick" role="slider" aria-label="左右移动摇杆：按住不放，左右滑动即可连续移动" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
+          <span class="touch-stick-arrow touch-stick-arrow-l" aria-hidden="true">◀</span>
+          <span class="touch-stick-arrow touch-stick-arrow-r" aria-hidden="true">▶</span>
+          <div class="touch-stick-knob" id="touch-stick-knob" aria-hidden="true"></div>
         </div>
         <div class="touch-actions" aria-label="功能键">
           <button type="button" class="touch-btn touch-eat" data-dmy-action="eat" tabindex="-1" aria-label="吃饭"><span>吃饭</span></button>
